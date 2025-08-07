@@ -2,14 +2,15 @@
 
 volumes:
   db_data:
-  storage:
+  # storage:
 
 services:
   app:
-    image: snipe/snipe-it:${APP_VERSION:-latest}
+    build: .
+    # image: snipe/snipe-it:${APP_VERSION:-latest}
     restart: unless-stopped
     volumes:
-      - storage:/var/lib/snipeit
+      - .:/var/www/html
     ports:
       - "${APP_PORT:-8000}:80"
     depends_on:
@@ -28,7 +29,11 @@ services:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: ${DB_USERNAME}
       MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      # MYSQL_DATABASE: snipeit
+      # MYSQL_USER: root
+      # MYSQL_PASSWORD: root
+      # MYSQL_ROOT_PASSWORD: root
     healthcheck:
       # https://mariadb.com/kb/en/using-healthcheck-sh/#compose-file-example
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
